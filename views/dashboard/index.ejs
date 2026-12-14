@@ -1,0 +1,200 @@
+<%- include('../layouts/header') %>
+<%- include('../layouts/sidebar') %>
+
+<%
+const beltSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5h7.2L12 9l2.8-2.5H22v4h-6.3l2.6 8.5h-3.1L12 13.6 8.8 19H5.7l2.6-8.5H2z"/></svg>';
+const coloresBarra = ['red', 'navy', 'orange', 'purple', 'green'];
+const coloresBadge = ['blue', 'green', 'purple', 'orange', 'red'];
+const coloresAvatar = ['navy', 'red', 'blue', 'purple', 'orange'];
+%>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main class="main-content dash-home">
+
+    <!-- HERO -->
+    <section class="dash-hero">
+        <div class="dash-hero-bg" aria-hidden="true"></div>
+        <div class="dash-hero-text">
+            <span class="dash-hero-eyebrow">Bienvenido de nuevo</span>
+            <h1>Hola, <span><%= usuario_nombre || 'Profesor' %></span></h1>
+            <p>Gestioná de forma simple y eficiente tu academia de Taekwondo.</p>
+        </div>
+        <div class="dash-hero-motto" aria-hidden="true">
+            <span>Disciplina</span>
+            <span>Respeto</span>
+            <span>Superación</span>
+        </div>
+        <div class="dash-hero-actions">
+            <a href="<%= BASE_URL %>/alumnos" class="dash-btn dash-btn-dark" id="btn-nuevo-alumno">
+                <i class="fas fa-user-plus"></i> Nuevo Alumno
+            </a>
+            <a href="<%= BASE_URL %>/asistencias" class="dash-btn dash-btn-red" id="btn-tomar-asistencia">
+                <i class="fas fa-clipboard-check"></i> Tomar Asistencia
+            </a>
+        </div>
+    </section>
+
+    <!-- TARJETAS DE ESTADÍSTICAS -->
+    <section class="dash-stats">
+        <article class="dash-stat navy">
+            <div class="dash-stat-head">
+                <div class="dash-stat-icon"><i class="fas fa-users-viewfinder"></i></div>
+                <div class="dash-stat-label">Alumnos<br>Activos</div>
+            </div>
+            <div class="dash-stat-value"><%= (totalAlumnos || 0).toLocaleString('es-AR') %></div>
+            <div class="dash-stat-foot up"><i class="fas fa-arrow-up"></i> +<%= alumnosNuevosMes || 0 %> este mes</div>
+        </article>
+
+        <article class="dash-stat red">
+            <div class="dash-stat-head">
+                <div class="dash-stat-icon"><%- beltSvg %></div>
+                <div class="dash-stat-label">Grupos /<br>Clases</div>
+            </div>
+            <div class="dash-stat-value"><%= (totalGrupos || 0).toLocaleString('es-AR') %></div>
+            <div class="dash-stat-foot up"><i class="fas fa-arrow-up"></i> +<%= gruposNuevosMes || 0 %> este mes</div>
+        </article>
+
+        <article class="dash-stat orange">
+            <div class="dash-stat-head">
+                <div class="dash-stat-icon"><i class="far fa-clock"></i></div>
+                <div class="dash-stat-label">Cuotas<br>Pendientes</div>
+            </div>
+            <div class="dash-stat-value"><%= (cuotasPendientes || 0).toLocaleString('es-AR') %></div>
+            <% if (cuotasPendientes > 0) { %>
+                <div class="dash-stat-foot warn"><i class="fas fa-exclamation-circle"></i> <%= cuotasPendientes %> por cobrar</div>
+            <% } else { %>
+                <div class="dash-stat-foot up"><i class="fas fa-check"></i> Sin pendientes</div>
+            <% } %>
+        </article>
+
+        <article class="dash-stat green">
+            <div class="dash-stat-head">
+                <div class="dash-stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                <div class="dash-stat-label">Ingresos del<br>Mes</div>
+            </div>
+            <div class="dash-stat-value"><%= formatMoney(ingresosMes) %></div>
+            <div class="dash-stat-foot">
+                <i class="far fa-clock"></i>
+                <%= pagosMes > 0 ? (pagosMes + ' pago' + (pagosMes > 1 ? 's' : '') + ' este mes') : 'Sin movimientos' %>
+            </div>
+        </article>
+
+        <article class="dash-stat purple">
+            <div class="dash-stat-head">
+                <div class="dash-stat-icon"><i class="fas fa-chart-simple"></i></div>
+                <div class="dash-stat-label">Asistencia<br>Promedio</div>
+            </div>
+            <div class="dash-stat-value"><%= asistenciaPromedio %>%</div>
+            <div class="dash-stat-foot">
+                <i class="far fa-clock"></i> <%= asistenciaPromedio > 0 ? 'Últimos 30 días' : 'Sin registros' %>
+            </div>
+        </article>
+    </section>
+
+    <!-- PANELES -->
+    <section class="dash-panels">
+
+        <!-- Grupos y Clases -->
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <h2><span class="dash-panel-icon red"><%- beltSvg %></span> Grupos y Clases</h2>
+                <a href="<%= BASE_URL %>/grupos" class="dash-btn-outline" id="btn-ver-grupos">Ver todos <i class="fas fa-arrow-right"></i></a>
+            </header>
+
+            <% if (!proximasClases || proximasClases.length === 0) { %>
+                <div class="dash-empty">
+                    <i class="fas fa-users"></i>
+                    <h3>No hay grupos creados</h3>
+                    <p>Creá tu primer grupo para comenzar a asignar alumnos y tomar asistencia.</p>
+                    <a href="<%= BASE_URL %>/grupos" class="dash-btn dash-btn-red">Crear Grupo</a>
+                </div>
+            <% } else { %>
+                <div class="dash-table">
+                    <div class="dash-row dash-row-head grupos">
+                        <span>Grupo</span><span>Horarios</span><span class="center">Alumnos</span><span></span>
+                    </div>
+                    <% proximasClases.forEach(function(clase, i) { 
+                        const barra = coloresBarra[i % coloresBarra.length];
+                        const badge = coloresBadge[i % coloresBadge.length];
+                        const [dias, hora] = splitHorario(clase.dias_horarios);
+                        const n = parseInt(clase.total_alumnos, 10) || 0;
+                    %>
+                        <a href="<%= BASE_URL %>/grupos?id=<%= clase.id %>" class="dash-row grupos">
+                            <span class="dash-grupo-name c-<%= barra %>"><%= clase.nombre %></span>
+                            <span class="dash-horario">
+                                <i class="far fa-clock"></i>
+                                <span><%= dias %><% if (hora) { %><br><%= hora %><% } %></span>
+                            </span>
+                            <span class="center">
+                                <span class="dash-count c-<%= badge %>"><strong><%= n %></strong><small><%= n === 1 ? 'inscripto' : 'inscriptos' %></small></span>
+                            </span>
+                            <i class="fas fa-chevron-right dash-chevron"></i>
+                        </a>
+                    <% }); %>
+                </div>
+            <% } %>
+        </article>
+
+        <!-- Últimos Pagos -->
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <h2><span class="dash-panel-icon green"><i class="fas fa-money-bill-transfer"></i></span> Últimos Pagos</h2>
+                <a href="<%= BASE_URL %>/cuotas" class="dash-btn-outline" id="btn-ver-cuotas">Ver cuotas <i class="fas fa-arrow-right"></i></a>
+            </header>
+
+            <% if (!ultimosPagos || ultimosPagos.length === 0) { %>
+                <div class="dash-empty">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <h3>Sin pagos registrados</h3>
+                    <p>Los pagos confirmados aparecerán en este historial reciente.</p>
+                </div>
+            <% } else { %>
+                <div class="dash-table">
+                    <div class="dash-row dash-row-head pagos">
+                        <span>Alumno</span><span>Monto</span><span>Fecha</span><span>Estado</span><span></span>
+                    </div>
+                    <% ultimosPagos.forEach(function(pago, i) { 
+                        const metodo = pago.metodo_pago || 'otro';
+                    %>
+                        <a href="<%= BASE_URL %>/cuotas?mes=<%= pago.mes %>&anio=<%= pago.anio %>" class="dash-row pagos">
+                            <span class="dash-alumno">
+                                <span class="dash-avatar c-<%= coloresAvatar[i % coloresAvatar.length] %>"><%= tkd_iniciales(pago.nombre, pago.apellido) %></span>
+                                <strong><%= pago.nombre + ' ' + pago.apellido %></strong>
+                            </span>
+                            <span class="dash-monto"><%= formatMoney(pago.monto) %></span>
+                            <span class="dash-fecha"><%= formatDate(pago.fecha_pago) %></span>
+                            <span><span class="dash-pill <%= metodo %>"><%= metodo.charAt(0).toUpperCase() + metodo.slice(1) %></span></span>
+                            <i class="fas fa-chevron-right dash-chevron"></i>
+                        </a>
+                    <% }); %>
+                </div>
+            <% } %>
+        </article>
+    </section>
+
+    <!-- ACCESOS RÁPIDOS -->
+    <nav class="dash-quick" aria-label="Accesos rápidos">
+        <a href="<%= BASE_URL %>/alumnos" class="dash-quick-item" id="quick-alumnos">
+            <i class="fas fa-users dash-quick-icon red"></i>
+            <span><strong>Alumnos</strong><small>Gestioná tus estudiantes</small></span>
+            <span class="dash-quick-arrow"><i class="fas fa-arrow-right"></i></span>
+        </a>
+        <a href="<%= BASE_URL %>/grupos" class="dash-quick-item" id="quick-grupos">
+            <span class="dash-quick-icon"><%- beltSvg %></span>
+            <span><strong>Grupos y Clases</strong><small>Organizá por niveles</small></span>
+            <span class="dash-quick-arrow"><i class="fas fa-arrow-right"></i></span>
+        </a>
+        <a href="<%= BASE_URL %>/asistencias" class="dash-quick-item" id="quick-asistencias">
+            <i class="far fa-calendar-check dash-quick-icon"></i>
+            <span><strong>Asistencias</strong><small>Controlá la asistencia</small></span>
+            <span class="dash-quick-arrow"><i class="fas fa-arrow-right"></i></span>
+        </a>
+        <a href="<%= BASE_URL %>/cuotas" class="dash-quick-item" id="quick-cuotas">
+            <i class="fas fa-chart-column dash-quick-icon"></i>
+            <span><strong>Cuotas y Pagos</strong><small>Llevá el control financiero</small></span>
+            <span class="dash-quick-arrow"><i class="fas fa-arrow-right"></i></span>
+        </a>
+    </nav>
+</main>
+
+<%- include('../layouts/footer') %>

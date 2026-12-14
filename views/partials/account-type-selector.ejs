@@ -1,0 +1,36 @@
+<div class="account-type-section">
+    <div class="account-type-title">Seleccioná tu tipo de cuenta</div>
+    <div class="account-type-grid" role="radiogroup" aria-label="Tipo de cuenta">
+        <div class="account-type-card active" id="type-card-profesor" data-account-type="profesor" role="radio" aria-checked="true" tabindex="0">
+            <span class="account-type-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+            <div class="account-type-icon">
+                <svg viewBox="0 0 40 40" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="11" r="5" fill="currentColor"/>
+                    <path d="M10 32 C10 23, 14 20, 20 20 C26 20, 30 23, 30 32 Z" fill="currentColor" opacity="0.85"/>
+                    <path d="M15 20 L20 28 L25 20" stroke="#b91c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="13" y="30" width="14" height="2.5" rx="1" fill="#0b1320"/>
+                </svg>
+            </div>
+            <div class="account-type-info">
+                <div class="account-type-name">Profesor</div>
+                <div class="account-type-desc">Acceso completo a la gestión de la academia</div>
+            </div>
+        </div>
+
+        <div class="account-type-card" id="type-card-alumno" data-account-type="alumno" role="radio" aria-checked="false" tabindex="0">
+            <span class="account-type-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+            <div class="account-type-icon">
+                <svg viewBox="0 0 40 40" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="11" r="5" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M11 32 C11 24, 15 21, 20 21 C25 21, 29 24, 29 32" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M16 27 L20 28.5 L24 27" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="account-type-info">
+                <div class="account-type-name">Alumno</div>
+                <div class="account-type-desc">Consulta tu información personal y progreso</div>
+            </div>
+        </div>
+    </div>
+    <input type="hidden" name="tipo_cuenta" id="tipo_cuenta" value="profesor" />
+</div>

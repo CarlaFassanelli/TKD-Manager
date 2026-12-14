@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TKD Manager — Sistema de Gestión para Academias de Taekwondo</title>
+    <meta name="description" content="TKD Manager te permite administrar alumnos, grupos, asistencias, cuotas y el progreso de tu academia de Taekwondo desde un solo lugar." />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kaushan+Script&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Estilos CSS -->
+    <link rel="stylesheet" href="<%= BASE_URL %>/css/main.css" />
+    <link rel="stylesheet" href="<%= BASE_URL %>/css/landing.css" />
+</head>
+<body class="landing-body">
+
+    <%
+        const panelHref = usuario_rol === 'alumno' ? `${BASE_URL}/portal-alumno` : `${BASE_URL}/dashboard`;
+        const panelLabel = usuario_rol === 'alumno' ? 'Ir a mi Portal' : 'Ir al Dashboard';
+    %>
+
+    <!-- ===== NAVBAR ===== -->
+    <header class="landing-header" id="main-header">
+        <div class="navbar-wrap">
+            <a href="<%= BASE_URL %>/" class="brand-link">
+                <%- include('../partials/brand-logo') %>
+                <span class="brand-name">TKD Manager</span>
+            </a>
+            <div class="nav-actions">
+                <% if (usuario_id) { %>
+                    <a href="<%= panelHref %>" class="nav-btn-register nav-btn-dash" id="nav-dash-btn">
+                        <i class="fas fa-house"></i> <span><%= panelLabel %></span>
+                    </a>
+                <% } else { %>
+                    <a href="<%= BASE_URL %>/login" class="nav-btn-login" id="nav-login-btn">
+                        <i class="fas fa-arrow-right-to-bracket"></i> <span>Iniciar sesión</span>
+                    </a>
+                    <a href="<%= BASE_URL %>/register" class="nav-btn-register" id="nav-register-btn">
+                        <i class="fas fa-user-plus"></i> <span>Registrarse</span>
+                    </a>
+                <% } %>
+                <button class="theme-toggle-btn" id="nav-theme-toggle" aria-label="Alternar modo oscuro" title="Alternar modo oscuro">
+                    <i class="fas fa-moon" id="nav-theme-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== HERO BANNER ===== -->
+    <section class="hero-banner" id="hero">
+        <div class="hero-wrap">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-bolt"></i> Sistema de gestión para academias
+                </div>
+
+                <h1 class="hero-title">
+                    Gestioná tu academia de<br />
+                    Taekwondo de forma<br />
+                    <span class="hero-brush-text">
+                        simple y profesional.
+                        <svg class="hero-brush-line" viewBox="0 0 280 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 13 C 65 3, 175 4, 276 9 C 190 14, 85 15, 20 15 Z" fill="#b91c1c"/>
+                        </svg>
+                    </span>
+                </h1>
+
+                <p class="hero-desc">
+                    TKD Manager te permite administrar alumnos, grupos, asistencias, cuotas y el progreso de tu academia desde un solo lugar.
+                </p>
+
+                <div class="hero-buttons">
+                    <% if (usuario_id) { %>
+                        <a href="<%= panelHref %>" class="btn-cta-primary" id="hero-dash-btn">
+                            <i class="fas fa-house"></i> <%= panelLabel %> <i class="fas fa-arrow-right"></i>
+                        </a>
+                    <% } else { %>
+                        <a href="<%= BASE_URL %>/login" class="btn-cta-primary" id="hero-login-btn">
+                            <i class="fas fa-arrow-right-to-bracket"></i> Iniciar sesión <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="<%= BASE_URL %>/register" class="btn-cta-secondary" id="hero-register-btn">
+                            <i class="fas fa-user-plus"></i> Registrarse <i class="fas fa-arrow-right"></i>
+                        </a>
+                    <% } %>
+                </div>
+
+                <div class="hero-dots" aria-hidden="true">
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FUNCIONALIDADES ===== -->
+    <section class="landing-section alt-bg" id="funcionalidades">
+        <div class="section-inner">
+            <div class="section-header">
+                <h2>Todo lo que necesitás para gestionar tu academia</h2>
+                <p>Herramientas diseñadas para simplificar la administración diaria de tu escuela de Taekwondo.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" id="feature-alumnos">
+                    <div class="feature-icon"><i class="fas fa-user-graduate"></i></div>
+                    <h3>Alumnos y cinturones</h3>
+                    <p>Gestión completa de alumnos con seguimiento de su progreso y graduaciones.</p>
+                </div>
+                <div class="feature-card" id="feature-grupos">
+                    <div class="feature-icon"><i class="fas fa-users"></i></div>
+                    <h3>Grupos y clases</h3>
+                    <p>Organización de grupos por categorías, horarios e inscripciones de alumnos.</p>
+                </div>
+                <div class="feature-card" id="feature-asistencias">
+                    <div class="feature-icon"><i class="fas fa-clipboard-check"></i></div>
+                    <h3>Asistencias</h3>
+                    <p>Registro y control de asistencia diaria de todos los alumnos de la academia.</p>
+                </div>
+                <div class="feature-card" id="feature-cuotas">
+                    <div class="feature-icon"><i class="fas fa-money-bill-wave"></i></div>
+                    <h3>Cuotas y pagos</h3>
+                    <p>Control de cuotas mensuales, pagos pendientes e ingresos registrados.</p>
+                </div>
+                <div class="feature-card" id="feature-historial">
+                    <div class="feature-icon"><i class="fas fa-medal"></i></div>
+                    <h3>Historial de cinturones</h3>
+                    <p>Seguimiento detallado de graduaciones y evolución de cada alumno.</p>
+                </div>
+                <div class="feature-card" id="feature-dashboard">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Dashboard</h3>
+                    <p>Resumen general con la información más importante de tu academia en un solo vistazo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CÓMO FUNCIONA ===== -->
+    <section class="landing-section" id="como-funciona">
+        <div class="section-inner">
+            <div class="section-header">
+                <h2>¿Cómo funciona?</h2>
+                <p>Empezá a gestionar tu academia en 3 simples pasos.</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card" id="step-1">
+                    <div class="step-number">1</div>
+                    <h3>Registrate</h3>
+                    <p>Creá tu cuenta para acceder al sistema de gestión de tu academia.</p>
+                </div>
+                <div class="step-card" id="step-2">
+                    <div class="step-number">2</div>
+                    <h3>Organizá tu academia</h3>
+                    <p>Administrá alumnos, grupos, clases y registrá la asistencia diaria.</p>
+                </div>
+                <div class="step-card" id="step-3">
+                    <div class="step-number">3</div>
+                    <h3>Controlá todo desde tu panel</h3>
+                    <p>Gestioná cuotas, pagos y seguí el progreso de todos tus alumnos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CTA FINAL ===== -->
+    <section class="cta-section" id="cta">
+        <div class="cta-card">
+            <h2>Comenzá a gestionar tu academia de una manera más simple.</h2>
+            <% if (usuario_id) { %>
+                <a href="<%= panelHref %>" class="btn-cta-primary" id="cta-dash-btn">
+                    <i class="fas fa-house"></i> <%= panelLabel %>
+                </a>
+            <% } else { %>
+                <a href="<%= BASE_URL %>/register" class="btn-cta-primary" id="cta-register-btn">
+                    <i class="fas fa-user-plus"></i> Crear cuenta
+                </a>
+                <div class="cta-link">
+                    ¿Ya tenés una cuenta? <a href="<%= BASE_URL %>/login">Iniciá sesión</a>
+                </div>
+            <% } %>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="landing-footer" id="landing-footer">
+        <p>&copy; <%= new Date().getFullYear() %> TKD Manager — Sistema de Gestión para Academias de Taekwondo</p>
+    </footer>
+
+    <script src="<%= BASE_URL %>/js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+    </div><!-- /dashboard-layout -->
+
+    <!-- CONTENEDOR DE TOASTS -->
+    <div id="toast-container"></div>
+
+    <!-- SCRIPTS JS -->
+    <script src="<%= BASE_URL %>/js/theme.js"></script>
+    <script src="<%= BASE_URL %>/js/app.js"></script>
+    <% (typeof extraJs !== 'undefined' ? extraJs : []).forEach(function(js) { %>
+    <script src="<%= BASE_URL %>/js/<%= js %>"></script>
+    <% }); %>
+</body>
+</html>

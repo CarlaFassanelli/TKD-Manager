@@ -1,0 +1,13 @@
+<% if (mensajeExito) { %>
+    <div class="alert alert-success" role="status">
+        <i class="fas fa-check-circle"></i>
+        <span><%= mensajeExito %></span>
+    </div>
+<% } %>
+
+<% if (mensajeError) { %>
+    <div class="alert alert-danger" role="alert">
+        <i class="fas fa-exclamation-circle"></i>
+        <span><%= mensajeError %></span>
+    </div>
+<% } %>

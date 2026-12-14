@@ -1,0 +1,425 @@
+<%- include('../layouts/header') %>
+<%- include('../layouts/sidebar') %>
+
+<main class="main-content alumno-portal">
+    <div class="portal-container">
+
+        <!-- HERO DEL ALUMNO -->
+        <section class="portal-hero" id="seccion-hero">
+            <div class="portal-hero-bg" aria-hidden="true"></div>
+            <div class="portal-hero-hangul" aria-hidden="true">태권도</div>
+
+            <div class="portal-hero-content">
+                <div class="portal-hero-avatar-wrap">
+                    <div class="portal-avatar" style="border-color: <%= alumno.color_hex || '#b91c1c' %>; box-shadow: 0 4px 18px <%= alumno.color_hex ? alumno.color_hex + '55' : 'rgba(185,28,28,0.35)' %>;">
+                        <%= tkd_iniciales(alumno.nombre, alumno.apellido) || 'A' %>
+                    </div>
+                    <div class="portal-belt-indicator" style="background-color: <%= alumno.color_hex || '#e5e7eb' %>; color: <%= alumno.color_texto || '#111827' %>;" title="Cinturón actual: <%= alumno.cinturon_nombre %>">
+                        <i class="fas fa-certificate"></i> <%= alumno.cinturon_nombre %>
+                    </div>
+                </div>
+
+                <div class="portal-hero-info">
+                    <span class="portal-hero-eyebrow"><i class="fas fa-user-ninja"></i> Portal del Alumno</span>
+                    <h1><%= alumno.nombre %> <%= alumno.apellido %></h1>
+                    <p class="portal-hero-sub">
+                        <span><i class="fas fa-id-card"></i> DNI: <strong><%= alumno.dni || '-' %></strong></span>
+                        <span><i class="fas fa-envelope"></i> <%= alumno.email || usuario_email %></span>
+                        <span><i class="fas fa-calendar-alt"></i> Ingreso: <strong><%= formatDate(alumno.fecha_ingreso) %></strong></span>
+                    </p>
+                </div>
+
+                <div class="portal-hero-stats">
+                    <div class="portal-quick-stat">
+                        <span class="pqs-label">Presentismo</span>
+                        <span class="pqs-value <%= statsAsistencia.porcentaje_asistencia >= 75 ? 'text-green' : (statsAsistencia.porcentaje_asistencia >= 50 ? 'text-yellow' : 'text-red') %>">
+                            <%= statsAsistencia.porcentaje_asistencia %>%
+                        </span>
+                        <span class="pqs-sub"><%= statsAsistencia.total_presentes %> de <%= statsAsistencia.total_clases %> clases</span>
+                    </div>
+                    <% if (siguienteCinturon) { %>
+                        <div class="portal-quick-stat next-belt-stat">
+                            <span class="pqs-label"><i class="fas fa-bullseye"></i> Próximo Objetivo</span>
+                            <span class="pqs-belt-badge" style="background-color: <%= siguienteCinturon.color_hex %>; color: <%= siguienteCinturon.color_texto %>; border: 1px solid rgba(0,0,0,0.15);">
+                                <%= siguienteCinturon.nombre %>
+                            </span>
+                            <span class="pqs-sub">Grado <%= siguienteCinturon.orden %></span>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID PRINCIPAL DE CONTENIDO -->
+        <div class="portal-grid">
+
+            <!-- COLUMNA IZQUIERDA: CLASES, ASISTENCIAS Y CUOTAS -->
+            <div class="portal-col-main">
+
+                <!-- SECCIÓN: MIS CLASES -->
+                <section class="portal-card" id="seccion-clases">
+                    <div class="portal-card-header">
+                        <div class="portal-card-title">
+                            <span class="title-icon-box icon-red"><i class="fas fa-users"></i></span>
+                            <span>Mis Clases y Horarios</span>
+                        </div>
+                        <span class="badge-count"><%= grupos.length %> <%= grupos.length === 1 ? 'grupo' : 'grupos' %></span>
+                    </div>
+                    <div class="portal-card-body">
+                        <% if (grupos && grupos.length > 0) { %>
+                            <div class="clases-grid">
+                                <% grupos.forEach(g => {
+                                    const [dias, hora] = splitHorario(g.dias_horarios);
+                                %>
+                                    <div class="clase-card">
+                                        <div class="clase-card-top">
+                                            <div class="clase-icon">
+                                                <i class="fas fa-door-open"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="clase-nombre"><%= g.nombre %></h3>
+                                                <span class="clase-estado <%= g.estado === 'activo' ? 'estado-activo' : 'estado-inactivo' %>">
+                                                    <%= g.estado === 'activo' ? 'Clase Activa' : 'Inactiva' %>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="clase-horario">
+                                            <div class="horario-item">
+                                                <i class="fas fa-calendar-day"></i>
+                                                <span><%= dias || g.dias_horarios || 'Días a confirmar' %></span>
+                                            </div>
+                                            <% if (hora) { %>
+                                                <div class="horario-item">
+                                                    <i class="fas fa-clock"></i>
+                                                    <span><%= hora %></span>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                        <% if (g.descripcion) { %>
+                                            <p class="clase-desc"><%= g.descripcion %></p>
+                                        <% } %>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        <% } else { %>
+                            <div class="empty-state-card">
+                                <div class="empty-icon-wrap">
+                                    <i class="fas fa-user-clock empty-icon"></i>
+                                </div>
+                                <h3>Aún no estás asignado a un grupo</h3>
+                                <p>Tu profesor te asignará a una clase y horario correspondiente a tu nivel en breve.</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: MIS ASISTENCIAS -->
+                <section class="portal-card" id="seccion-asistencias">
+                    <div class="portal-card-header">
+                        <div class="portal-card-title">
+                            <span class="title-icon-box icon-blue"><i class="fas fa-clipboard-check"></i></span>
+                            <span>Mi Registro de Asistencias</span>
+                        </div>
+                        <div class="asistencia-summary-pills">
+                            <span class="pill-presente" title="Presentes"><i class="fas fa-check"></i> <%= statsAsistencia.total_presentes %></span>
+                            <span class="pill-ausente" title="Ausentes"><i class="fas fa-times"></i> <%= statsAsistencia.total_ausentes %></span>
+                            <span class="pill-justificado" title="Justificados"><i class="fas fa-info-circle"></i> <%= statsAsistencia.total_justificados %></span>
+                        </div>
+                    </div>
+                    <div class="portal-card-body">
+                        <% if (asistencias && asistencias.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="portal-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Clase / Grupo</th>
+                                            <th>Estado</th>
+                                            <th>Observaciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% asistencias.forEach(a => { %>
+                                            <tr>
+                                                <td><strong><%= formatDate(a.fecha) %></strong></td>
+                                                <td><%= a.grupo_nombre || 'Clase regular' %></td>
+                                                <td>
+                                                    <% if (a.estado === 'presente') { %>
+                                                        <span class="badge-status badge-presente"><i class="fas fa-check"></i> Presente</span>
+                                                    <% } else if (a.estado === 'ausente') { %>
+                                                        <span class="badge-status badge-ausente"><i class="fas fa-times"></i> Ausente</span>
+                                                    <% } else { %>
+                                                        <span class="badge-status badge-justificado"><i class="fas fa-clock"></i> Justificado</span>
+                                                    <% } %>
+                                                </td>
+                                                <td><span class="text-muted"><%= a.observaciones || '-' %></span></td>
+                                            </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="empty-state-card">
+                                <div class="empty-icon-wrap">
+                                    <i class="fas fa-calendar-check empty-icon"></i>
+                                </div>
+                                <h3>No hay registros de asistencias todavía</h3>
+                                <p>Tus asistencias se reflejarán acá cada vez que el profesor tome lista en tu clase.</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: MIS CUOTAS Y PAGOS -->
+                <section class="portal-card" id="seccion-cuotas">
+                    <div class="portal-card-header">
+                        <div class="portal-card-title">
+                            <span class="title-icon-box icon-green"><i class="fas fa-file-invoice-dollar"></i></span>
+                            <span>Mis Cuotas y Pagos</span>
+                        </div>
+                    </div>
+                    <div class="portal-card-body">
+                        <% if (cuotas && cuotas.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="portal-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Período</th>
+                                            <th>Monto</th>
+                                            <th>Estado</th>
+                                            <th>Fecha de Pago</th>
+                                            <th>Método</th>
+                                            <th>Comprobante</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% cuotas.forEach(c => {
+                                            const periodoTexto = `${NOMBRES_MESES[c.mes] || c.mes} ${c.anio}`;
+                                        %>
+                                            <tr>
+                                                <td><strong><%= periodoTexto %></strong></td>
+                                                <td><%= formatMoney(c.monto) %></td>
+                                                <td>
+                                                    <% if (c.estado === 'pagado') { %>
+                                                        <span class="badge-status badge-presente"><i class="fas fa-check-circle"></i> Pagado</span>
+                                                    <% } else { %>
+                                                        <span class="badge-status badge-ausente"><i class="fas fa-hourglass-half"></i> Pendiente</span>
+                                                    <% } %>
+                                                </td>
+                                                <td><%= c.fecha_pago ? formatDate(c.fecha_pago) : '-' %></td>
+                                                <td><%= c.metodo_pago ? c.metodo_pago.toUpperCase() : '-' %></td>
+                                                <td>
+                                                    <% if (c.estado === 'pagado') { %>
+                                                        <button
+                                                            type="button"
+                                                            class="btn-recibo"
+                                                            data-recibo-btn
+                                                            data-periodo="<%= periodoTexto %>"
+                                                            data-monto="<%= formatMoney(c.monto) %>"
+                                                            data-fecha="<%= formatDate(c.fecha_pago) %>"
+                                                            data-metodo="<%= c.metodo_pago || 'Efectivo' %>"
+                                                        >
+                                                            <i class="fas fa-receipt"></i> Ver Recibo
+                                                        </button>
+                                                    <% } else { %>
+                                                        <span class="text-muted" style="font-size:0.85rem;">Pendiente de abono</span>
+                                                    <% } %>
+                                                </td>
+                                            </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="empty-state-card">
+                                <div class="empty-icon-wrap">
+                                    <i class="fas fa-receipt empty-icon"></i>
+                                </div>
+                                <h3>No tenés cuotas registradas</h3>
+                                <p>Cuando la administración genere las cuotas mensuales, las podrás visualizar y verificar acá con sus respectivos comprobantes.</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUMNA DERECHA: DATOS PERSONALES, CINTURONES Y PLANILLAS -->
+            <div class="portal-col-side">
+
+                <!-- TARJETA: PERFIL Y DATOS PERSONALES -->
+                <section class="portal-card" id="seccion-perfil">
+                    <div class="portal-card-header">
+                        <div class="portal-card-title">
+                            <span class="title-icon-box icon-orange"><i class="fas fa-id-badge"></i></span>
+                            <span>Datos del Alumno</span>
+                        </div>
+                    </div>
+                    <div class="portal-card-body">
+                        <ul class="portal-info-list">
+                            <li>
+                                <span class="info-label"><i class="fas fa-user"></i> Nombre:</span>
+                                <span class="info-val"><strong><%= alumno.nombre %> <%= alumno.apellido %></strong></span>
+                            </li>
+                            <li>
+                                <span class="info-label"><i class="fas fa-address-card"></i> DNI:</span>
+                                <span class="info-val"><%= alumno.dni || 'Sin registrar' %></span>
+                            </li>
+                            <li>
+                                <span class="info-label"><i class="fas fa-envelope"></i> Email:</span>
+                                <span class="info-val"><%= alumno.email || usuario_email %></span>
+                            </li>
+                            <li>
+                                <span class="info-label"><i class="fas fa-phone"></i> Teléfono:</span>
+                                <span class="info-val"><%= alumno.telefono || 'Sin registrar' %></span>
+                            </li>
+                            <li>
+                                <span class="info-label"><i class="fas fa-birthday-cake"></i> Nacimiento:</span>
+                                <span class="info-val">
+                                    <%= alumno.fecha_nacimiento ? formatDate(alumno.fecha_nacimiento) + ' (' + calculateAge(alumno.fecha_nacimiento) + ' años)' : 'Sin registrar' %>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="info-label"><i class="fas fa-calendar-check"></i> Ingreso:</span>
+                                <span class="info-val"><%= formatDate(alumno.fecha_ingreso) %></span>
+                            </li>
+                            <li>
+                                <span class="info-label"><i class="fas fa-shield-alt"></i> Estado:</span>
+                                <span class="info-val">
+                                    <span class="badge-status <%= alumno.estado === 'activo' ? 'badge-presente' : 'badge-ausente' %>">
+                                        <%= alumno.estado === 'activo' ? 'Activo' : 'Inactivo' %>
+                                    </span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- TARJETA: GRADUACIONES Y CINTURONES -->
+                <section class="portal-card" id="seccion-graduaciones">
+                    <div class="portal-card-header">
+                        <div class="portal-card-title">
+                            <span class="title-icon-box icon-purple"><i class="fas fa-medal"></i></span>
+                            <span>Mis Graduaciones</span>
+                        </div>
+                    </div>
+                    <div class="portal-card-body">
+                        <div class="current-belt-box" style="border-left: 5px solid <%= alumno.color_hex || '#b91c1c' %>;">
+                            <div>
+                                <span class="cbb-title">Cinturón Actual</span>
+                                <div class="cbb-name"><%= alumno.cinturon_nombre %></div>
+                            </div>
+                            <div class="cbb-badge" style="background-color: <%= alumno.color_hex %>; color: <%= alumno.color_texto %>; border: 1px solid rgba(0,0,0,0.12);">
+                                <%= alumno.cinturon_nombre %>
+                            </div>
+                        </div>
+
+                        <% if (cinturonesHistorial && cinturonesHistorial.length > 0) { %>
+                            <div class="timeline-graduaciones">
+                                <% cinturonesHistorial.forEach(h => { %>
+                                    <div class="timeline-item">
+                                        <div class="timeline-dot" style="background-color: <%= h.color_hex %>;"></div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-head">
+                                                <span class="timeline-belt" style="background-color: <%= h.color_hex %>; color: <%= h.color_texto %>;">
+                                                    <%= h.cinturon_nombre %>
+                                                </span>
+                                                <span class="timeline-date"><%= formatDate(h.fecha_graduacion) %></span>
+                                            </div>
+                                            <% if (h.observaciones) { %>
+                                                <p class="timeline-obs"><%= h.observaciones %></p>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        <% } else { %>
+                            <p class="text-muted" style="margin-top:14px;font-size:0.88rem;">
+                                Graduación inicial registrada al ingresar a la academia.
+                            </p>
+                        <% } %>
+                    </div>
+                </section>
+
+                <!-- TARJETA: MIS PLANILLAS ENTREGADAS -->
+                <section class="portal-card" id="seccion-planillas">
+                    <div class="portal-card-header">
+                        <div class="portal-card-title">
+                            <span class="title-icon-box icon-red"><i class="fas fa-file-alt"></i></span>
+                            <span>Planillas Entregadas</span>
+                        </div>
+                    </div>
+                    <div class="portal-card-body">
+                        <% if (planillas && planillas.length > 0) { %>
+                            <ul class="portal-planillas-list">
+                                <% planillas.forEach(p => { %>
+                                    <li class="planilla-item">
+                                        <div class="planilla-icon">
+                                            <i class="fas fa-file-signature"></i>
+                                        </div>
+                                        <div class="planilla-info">
+                                            <strong><%= p.tipo === 'examen' ? 'Planilla de Examen' : (p.tipo === 'torneo' ? 'Inscripción a Torneo' : 'Ficha Médica / General') %></strong>
+                                            <span>Fecha: <%= formatDate(p.fecha_entrega) %></span>
+                                        </div>
+                                        <span class="badge-status badge-presente"><i class="fas fa-check"></i> Entregada</span>
+                                    </li>
+                                <% }); %>
+                            </ul>
+                        <% } else { %>
+                            <p class="text-muted" style="font-size:0.88rem;">
+                                No tenés planillas de examen o torneo entregadas en este ciclo.
+                            </p>
+                        <% } %>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- MODAL PARA VER RECIBO DE PAGO -->
+<div class="portal-modal" id="modal-recibo" aria-hidden="true">
+    <div class="portal-modal-content">
+        <div class="receipt-card">
+            <div class="receipt-header">
+                <span class="receipt-brand"><i class="fas fa-receipt text-red"></i> TKD MANAGER — COMPROBANTE</span>
+                <button type="button" class="btn-close-modal" onclick="cerrarRecibo()" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="receipt-body">
+                <div class="receipt-seal">PAGADO</div>
+                <div class="receipt-row">
+                    <span class="r-label">Alumno:</span>
+                    <span class="r-val"><strong><%= alumno.nombre %> <%= alumno.apellido %></strong></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="r-label">DNI:</span>
+                    <span class="r-val"><%= alumno.dni || '-' %></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="r-label">Concepto:</span>
+                    <span class="r-val" id="r-periodo">Cuota Taekwondo</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="r-label">Fecha de Abono:</span>
+                    <span class="r-val" id="r-fecha">-</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="r-label">Medio de Pago:</span>
+                    <span class="r-val" id="r-metodo">-</span>
+                </div>
+                <hr class="receipt-divider" />
+                <div class="receipt-row total-row">
+                    <span class="r-label">Total Abonado:</span>
+                    <span class="r-val text-green" id="r-monto" style="font-size:1.35rem;font-weight:800;">$0</span>
+                </div>
+            </div>
+            <div class="receipt-footer">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="cerrarRecibo()">Cerrar</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../layouts/footer') %>

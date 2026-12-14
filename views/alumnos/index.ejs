@@ -1,0 +1,380 @@
+<%- include('../layouts/header') %>
+<%- include('../layouts/sidebar') %>
+
+<main class="main-content">
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Alumnos y Cinturones</h1>
+            <p>Listado general, inscripciones y control de graduaciones.</p>
+        </div>
+        <div class="topbar-actions">
+            <button class="btn btn-outline-danger" onclick="abrirModalEliminarGenerico()" id="btn-eliminar-alumno-top">
+                <i class="fas fa-user-minus"></i> Eliminar Alumno
+            </button>
+            <button class="btn btn-primary" onclick="openModal('modal-nuevo-alumno')" id="btn-nuevo-alumno-top">
+                <i class="fas fa-user-plus"></i> Nuevo Alumno
+            </button>
+        </div>
+    </div>
+
+    <%- include('../partials/alerts') %>
+
+    <!-- FILTROS Y BÚSQUEDA -->
+    <div class="card" style="margin-bottom:24px;padding:18px 24px;">
+        <form method="GET" action="<%= BASE_URL %>/alumnos" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+            <div class="search-bar" style="max-width:320px;flex:1;">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" value="<%= busqueda || '' %>" placeholder="Buscar por nombre, apellido, DNI..." />
+            </div>
+
+            <div class="store-selector">
+                <label for="estado"><i class="fas fa-filter"></i> Estado:</label>
+                <select name="estado" id="estado" onchange="this.form.submit()">
+                    <option value="">Todos</option>
+                    <option value="activo" <%= (estadoFiltro === 'activo') ? 'selected' : '' %>>Solo Activos</option>
+                    <option value="inactivo" <%= (estadoFiltro === 'inactivo') ? 'selected' : '' %>>Inactivos</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-secondary btn-sm">
+                <i class="fas fa-filter"></i> Filtrar
+            </button>
+
+            <% if (busqueda || estadoFiltro) { %>
+                <a href="<%= BASE_URL %>/alumnos" class="btn btn-ghost btn-sm">
+                    <i class="fas fa-times"></i> Limpiar
+                </a>
+            <% } %>
+        </form>
+    </div>
+
+    <!-- TABLA DE ALUMNOS -->
+    <div class="card">
+        <% if (!alumnos || alumnos.length === 0) { %>
+            <div class="empty-state">
+                <i class="fas fa-user-ninja"></i>
+                <h3>No se encontraron alumnos</h3>
+                <p>No hay alumnos que coincidan con los criterios de búsqueda.</p>
+                <button class="btn btn-primary" onclick="openModal('modal-nuevo-alumno')">
+                    <i class="fas fa-user-plus"></i> Registrar Primer Alumno
+                </button>
+            </div>
+        <% } else { %>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Alumno</th>
+                            <th>DNI</th>
+                            <th>Cinturón Actual</th>
+                            <th>Contacto</th>
+                            <th>Fecha Ingreso</th>
+                            <th>Estado</th>
+                            <th style="text-align:right;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% alumnos.forEach(function(al) { %>
+                            <tr>
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:12px;">
+                                        <div class="sidebar-avatar" style="width:36px;height:36px;font-size:14px;border-radius:50%;">
+                                            <%= al.nombre.charAt(0).toUpperCase() %>
+                                        </div>
+                                        <div>
+                                            <strong style="font-size:15px;"><%= al.apellido %>, <%= al.nombre %></strong>
+                                            <% if (al.fecha_nacimiento) { %>
+                                                <div style="font-size:12px;color:var(--text-muted);">
+                                                    <%= formatDate(al.fecha_nacimiento) %> (<%= calculateAge(al.fecha_nacimiento) %> años)
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><strong><%= al.dni %></strong></td>
+                                <td>
+                                    <span class="badge" style="background:<%= al.color_hex %>; color:<%= al.color_texto %>; border:1px solid rgba(0,0,0,0.18); font-weight:800;">
+                                        <i class="fas fa-award"></i> <%= al.cinturon_nombre %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <% if (al.telefono) { %>
+                                        <div><i class="fas fa-phone" style="font-size:11px;color:var(--text-muted);"></i> <%= al.telefono %></div>
+                                    <% } %>
+                                    <% if (al.email) { %>
+                                        <div style="font-size:12px;color:var(--text-muted);"><i class="fas fa-envelope" style="font-size:11px;"></i> <%= al.email %></div>
+                                    <% } %>
+                                </td>
+                                <td><%= formatDate(al.fecha_ingreso) %></td>
+                                <td>
+                                    <% if (al.estado === 'activo') { %>
+                                        <span class="badge badge-success"><i class="fas fa-check"></i> Activo</span>
+                                    <% } else { %>
+                                        <span class="badge badge-danger"><i class="fas fa-ban"></i> Inactivo</span>
+                                    <% } %>
+                                </td>
+                                <td style="text-align:right;">
+                                    <div style="display:inline-flex;gap:6px;">
+                                        <button type="button" class="btn btn-sm btn-ghost" title="Graduar / Ascender Cinturón" data-alumno-action="graduar" data-alumno="<%= JSON.stringify(al) %>">
+                                            <i class="fas fa-award"></i>
+                                        </button>
+                                        <a href="<%= BASE_URL %>/alumnos/historial?id=<%= al.id %>" class="btn btn-sm btn-secondary" title="Ver Ficha e Historial">
+                                            <i class="fas fa-history"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-secondary" title="Editar datos" data-alumno-action="editar" data-alumno="<%= JSON.stringify(al) %>">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-danger" title="Eliminar Alumno" data-alumno-action="eliminar" data-alumno="<%= JSON.stringify(al) %>">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+</main>
+
+<!-- MODAL: NUEVO ALUMNO -->
+<div class="modal-overlay" id="modal-nuevo-alumno">
+    <div class="modal" style="max-width:600px;">
+        <div class="modal-header">
+            <h3 class="modal-title"><i class="fas fa-user-plus" style="color:var(--accent);margin-right:8px;"></i> Registrar Nuevo Alumno</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-nuevo-alumno')">&times;</button>
+        </div>
+
+        <form action="<%= BASE_URL %>/alumnos/crear" method="POST">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="nuevo-nombre">Nombre *</label>
+                    <input type="text" id="nuevo-nombre" name="nombre" class="form-control" placeholder="Ej: Lucas" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="nuevo-apellido">Apellido *</label>
+                    <input type="text" id="nuevo-apellido" name="apellido" class="form-control" placeholder="Ej: Pérez" required />
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="nuevo-dni">DNI / Documento *</label>
+                    <input type="text" id="nuevo-dni" name="dni" class="form-control" placeholder="Sin puntos ni espacios" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="nuevo-cinturon">Cinturón Inicial *</label>
+                    <select id="nuevo-cinturon" name="id_cinturon_actual" class="form-control" required>
+                        <% cinturones.forEach(function(c) { %>
+                            <option value="<%= c.id %>"><%= c.nombre %></option>
+                        <% }); %>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="nuevo-nacimiento">Fecha de Nacimiento</label>
+                    <input type="date" id="nuevo-nacimiento" name="fecha_nacimiento" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="nuevo-ingreso">Fecha de Ingreso</label>
+                    <input type="date" id="nuevo-ingreso" name="fecha_ingreso" class="form-control" value="<%= todayDate %>" required />
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="nuevo-telefono">Teléfono / WhatsApp</label>
+                    <input type="tel" id="nuevo-telefono" name="telefono" class="form-control" placeholder="Ej: 11 2345-6789" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="nuevo-email">Correo Electrónico</label>
+                    <input type="email" id="nuevo-email" name="email" class="form-control" placeholder="alumno@correo.com" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="nuevo-estado">Estado</label>
+                <select id="nuevo-estado" name="estado" class="form-control">
+                    <option value="activo" selected>Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="nuevo-obs">Observaciones / Ficha Médica</label>
+                <textarea id="nuevo-obs" name="observaciones" class="form-control" placeholder="Alergias, tutor a cargo, detalles adicionales..." rows="2"></textarea>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-nuevo-alumno')">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar Alumno</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: EDITAR ALUMNO -->
+<div class="modal-overlay" id="modal-editar-alumno">
+    <div class="modal" style="max-width:600px;">
+        <div class="modal-header">
+            <h3 class="modal-title"><i class="fas fa-user-edit" style="color:var(--accent);margin-right:8px;"></i> Editar Alumno</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-editar-alumno')">&times;</button>
+        </div>
+
+        <form action="<%= BASE_URL %>/alumnos/editar" method="POST">
+            <input type="hidden" id="edit-id" name="id" value="" />
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="edit-nombre">Nombre *</label>
+                    <input type="text" id="edit-nombre" name="nombre" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-apellido">Apellido *</label>
+                    <input type="text" id="edit-apellido" name="apellido" class="form-control" required />
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="edit-dni">DNI / Documento *</label>
+                    <input type="text" id="edit-dni" name="dni" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-estado">Estado</label>
+                    <select id="edit-estado" name="estado" class="form-control">
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="edit-nacimiento">Fecha de Nacimiento</label>
+                    <input type="date" id="edit-nacimiento" name="fecha_nacimiento" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-ingreso">Fecha de Ingreso</label>
+                    <input type="date" id="edit-ingreso" name="fecha_ingreso" class="form-control" required />
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                    <label class="form-label" for="edit-telefono">Teléfono</label>
+                    <input type="tel" id="edit-telefono" name="telefono" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-email">Correo Electrónico</label>
+                    <input type="email" id="edit-email" name="email" class="form-control" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="edit-obs">Observaciones</label>
+                <textarea id="edit-obs" name="observaciones" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-editar-alumno')">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: GRADUAR CINTURÓN -->
+<div class="modal-overlay" id="modal-graduar-alumno">
+    <div class="modal" style="max-width:480px;">
+        <div class="modal-header">
+            <h3 class="modal-title"><i class="fas fa-award" style="color:var(--accent);margin-right:8px;"></i> Graduar Alumno</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-graduar-alumno')">&times;</button>
+        </div>
+
+        <form action="<%= BASE_URL %>/alumnos/graduar" method="POST">
+            <input type="hidden" id="graduar-id-alumno" name="id_alumno" value="" />
+
+            <div style="background:var(--bg-input);padding:14px;border-radius:var(--radius-sm);margin-bottom:20px;border:1px solid var(--border);">
+                <div style="font-size:13px;color:var(--text-muted);">Alumno:</div>
+                <strong id="graduar-nombre-alumno" style="font-size:16px;">-</strong>
+                <div style="margin-top:6px;font-size:13px;">
+                    Cinturón actual: <span id="graduar-cinturon-actual" class="badge badge-accent">-</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="graduar-nuevo-cinturon">Nuevo Cinturón *</label>
+                <select id="graduar-nuevo-cinturon" name="id_cinturon" class="form-control" required>
+                    <% cinturones.forEach(function(c) { %>
+                        <option value="<%= c.id %>" data-orden="<%= c.orden %>"><%= c.nombre %></option>
+                    <% }); %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="graduar-fecha">Fecha de Graduación / Examen *</label>
+                <input type="date" id="graduar-fecha" name="fecha_graduacion" class="form-control" value="<%= todayDate %>" required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="graduar-obs">Observaciones del Examen</label>
+                <textarea id="graduar-obs" name="observaciones" class="form-control" placeholder="Mesa de examen, puntaje, mesa evaluadora..." rows="2"></textarea>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-graduar-alumno')">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-medal"></i> Confirmar Graduación</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: ELIMINAR ALUMNO -->
+<div class="modal-overlay" id="modal-eliminar-alumno">
+    <div class="modal" style="max-width:520px;">
+        <div class="modal-header">
+            <h3 class="modal-title" style="color:var(--danger);"><i class="fas fa-trash-alt" style="margin-right:8px;"></i> Eliminar Alumno</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-eliminar-alumno')">&times;</button>
+        </div>
+
+        <form action="<%= BASE_URL %>/alumnos/eliminar" method="POST" id="form-eliminar-alumno">
+            <div class="form-group" style="margin-bottom:18px;">
+                <label class="form-label" for="eliminar-select-alumno">Seleccioná el alumno que deseas dar de baja *</label>
+                <select id="eliminar-select-alumno" name="id" class="form-control" required onchange="actualizarInfoEliminar(this.value)">
+                    <option value="">-- Seleccionar alumno a eliminar --</option>
+                    <% alumnos.forEach(function(al) { %>
+                        <option value="<%= al.id %>" data-nombre="<%= al.nombre %> <%= al.apellido %>" data-dni="<%= al.dni %>" data-cinturon="<%= al.cinturon_nombre %>">
+                            <%= al.apellido %>, <%= al.nombre %> (DNI: <%= al.dni %> — <%= al.cinturon_nombre %>)
+                        </option>
+                    <% }); %>
+                </select>
+            </div>
+
+            <div id="eliminar-info-card" style="display:none;background:var(--bg-secondary);padding:14px;border-radius:var(--radius-sm);margin-bottom:16px;border:1px solid var(--border);">
+                <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:700;">Alumno a eliminar:</div>
+                <strong id="eliminar-nombre-txt" style="font-size:16px;color:var(--text-primary);display:block;margin-top:2px;">-</strong>
+                <div id="eliminar-detalles-txt" style="font-size:13px;color:var(--text-secondary);margin-top:4px;">-</div>
+            </div>
+
+            <div class="alert alert-danger" style="margin-bottom:20px;font-size:13px;line-height:1.45;">
+                <i class="fas fa-exclamation-triangle" style="font-size:18px;"></i>
+                <div>
+                    <strong>¿Estás seguro de esta acción?</strong><br />
+                    Al eliminar al alumno se borrarán de forma permanente sus asistencias, pagos de cuotas y registros de graduaciones asociadas.
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:12px;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-eliminar-alumno')">Cancelar</button>
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash-alt"></i> Confirmar Eliminación</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../layouts/footer') %>

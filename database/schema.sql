@@ -10,13 +10,14 @@ USE `tkd_manager`;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 1. Tabla de Usuarios (Profesor / Administrador)
+-- 1. Tabla de Usuarios (Profesor / Administrador / Alumno)
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `nombre` VARCHAR(100) NOT NULL,
   `email` VARCHAR(150) NOT NULL UNIQUE,
   `password_hash` VARCHAR(255) NOT NULL,
-  `rol` ENUM('admin', 'profesor') NOT NULL DEFAULT 'profesor',
+  `rol` ENUM('admin', 'profesor', 'alumno') NOT NULL DEFAULT 'profesor',
+  `id_alumno` INT NULL,
   `creado_en` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `actualizado_en` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -37,7 +38,7 @@ CREATE TABLE IF NOT EXISTS `alumnos` (
   `nombre` VARCHAR(100) NOT NULL,
   `apellido` VARCHAR(100) NOT NULL,
   `dni` VARCHAR(20) NOT NULL UNIQUE,
-  `fecha_nacimiento` DATE NOT NULL,
+  `fecha_nacimiento` DATE NULL,
   `telefono` VARCHAR(30) NULL,
   `email` VARCHAR(150) NULL,
   `direccion` VARCHAR(255) NULL,
@@ -45,7 +46,7 @@ CREATE TABLE IF NOT EXISTS `alumnos` (
   `fecha_ingreso` DATE NOT NULL,
   `contacto_emergencia` VARCHAR(150) NULL,
   `telefono_emergencia` VARCHAR(30) NULL,
-  `observaciones_medicas` TEXT NULL,
+  `observaciones` TEXT NULL,
   `estado` ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
   `creado_en` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `actualizado_en` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -119,6 +120,20 @@ CREATE TABLE IF NOT EXISTS `cuotas` (
   CONSTRAINT `fk_cuota_alumno` FOREIGN KEY (`id_alumno`) REFERENCES `alumnos` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 9. Tabla de Entregas de Planillas
+CREATE TABLE IF NOT EXISTS `entregas_planillas` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `id_alumno` INT NOT NULL,
+  `tipo` ENUM('examen', 'torneo', 'general') NOT NULL DEFAULT 'examen',
+  `fecha_entrega` DATE NOT NULL,
+  `creado_en` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_entrega_alumno` FOREIGN KEY (`id_alumno`) REFERENCES `alumnos` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Relación Usuario - Alumno
+ALTER TABLE `usuarios`
+  ADD CONSTRAINT `fk_usuario_alumno` FOREIGN KEY (`id_alumno`) REFERENCES `alumnos` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ==========================================================
@@ -153,7 +168,7 @@ INSERT INTO `grupos` (`id`, `nombre`, `dias_horarios`, `descripcion`, `estado`) 
 ON DUPLICATE KEY UPDATE `nombre` = VALUES(`nombre`);
 
 -- 4. Alumnos de Ejemplo
-INSERT INTO `alumnos` (`id`, `nombre`, `apellido`, `dni`, `fecha_nacimiento`, `telefono`, `email`, `direccion`, `id_cinturon_actual`, `fecha_ingreso`, `contacto_emergencia`, `telefono_emergencia`, `observaciones_medicas`, `estado`) VALUES
+INSERT INTO `alumnos` (`id`, `nombre`, `apellido`, `dni`, `fecha_nacimiento`, `telefono`, `email`, `direccion`, `id_cinturon_actual`, `fecha_ingreso`, `contacto_emergencia`, `telefono_emergencia`, `observaciones`, `estado`) VALUES
 (1, 'Mateo', 'Fernández', '44123456', '2008-04-15', '11-3456-7890', 'mateo.tkd@example.com', 'Av. Rivadavia 4520, CABA', 7, '2022-03-10', 'Laura (Madre)', '11-9876-5432', 'Ninguna', 'activo'),
 (2, 'Sofía', 'Gómez', '46789012', '2012-09-22', '11-4567-8901', 'sofia.g@example.com', 'Calle Belgrano 1234, CABA', 3, '2023-04-05', 'Martín (Padre)', '11-8765-4321', 'Asma leve, lleva inhalador', 'activo'),
 (3, 'Joaquín', 'López', '48345678', '2016-11-03', '11-5678-9012', NULL, 'San Martín 890, CABA', 2, '2024-02-15', 'Carolina (Madre)', '11-7654-3210', 'Ninguna', 'activo'),
